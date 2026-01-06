@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MovieTime | Payment</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+body{ background:#000; color:#fff; }
+.header{ position:fixed; top:0; width:100%; background:#000; display:flex; justify-content:space-between; align-items:center; padding:15px 30px; z-index:1000;}
+.logo{color:red;font-size:22px;font-weight:700;}
+.header-menu a{color:white;margin:0 12px;text-decoration:none;font-size:14px;}
+.header-right a{color:white;text-decoration:none;}
+.container{margin-top:100px; padding:40px; max-width:600px; margin-left:auto; margin-right:auto;}
+h2{margin-bottom:25px;font-size:28px;text-align:center;}
+.summary-list{margin-bottom:20px;}
+.summary-list p{margin:8px 0;}
+.payment-method{margin:20px 0;}
+.payment-method label{display:block;margin:10px 0; cursor:pointer;}
+.payment-method input{margin-right:10px;}
+#payBtn{padding:10px 20px; background:#e50914; border:none; color:#fff; border-radius:25px; cursor:pointer; font-weight:600; width:100%;}
+#payBtn:hover{ background:#ff1c2e;}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">CineTime</div>
+  <nav class="header-menu">
+    <a href="home.html">Home</a>
+    <a href="movie.html">Movies</a>
+    <a href="beverages.html">Food & Drinks</a>
+  </nav>
+  <div class="header-right"><a href="#">Sign in</a></div>
+</header>
+
+<div class="container">
+  <h2>Payment Page</h2>
+  <div class="summary-list" id="summaryList"></div>
+  <p>Total Seat Price: RM<span id="seatTotal">0</span></p>
+  <p>Total Food Price: RM<span id="foodTotal">0</span></p>
+  <p><strong>Total Amount: RM<span id="totalPrice">0</span></strong></p>
+
+  <div class="payment-method">
+    <h3>Select Payment Method:</h3>
+    <label><input type="radio" name="payment" value="Credit Card">Credit Card</label>
+    <label><input type="radio" name="payment" value="Online Banking">Online Banking</label>
+    <label><input type="radio" name="payment" value="E-wallet">E-wallet</label>
+  </div>
+
+  <button id="payBtn">Pay Now</button>
+</div>
+
+<script>
+const summaryList = document.getElementById('summaryList');
+const seatTotalEl = document.getElementById('seatTotal');
+const foodTotalEl = document.getElementById('foodTotal');
+const totalPriceEl = document.getElementById('totalPrice');
+
+const seatPrice = 15; // RM per seat
+let totalSeatsPrice = 0;
+let totalFoodPrice = 0;
+
+// Get seats and food from sessionStorage
+const seats = JSON.parse(sessionStorage.getItem("selectedSeats")) || [];
+const foods = JSON.parse(sessionStorage.getItem("selectedFood")) || [];
+
+// Seats summary
+if(seats.length>0){
+  summaryList.innerHTML += "<p><strong>Seats:</strong> " + seats.join(", ") + "</p>";
+  totalSeatsPrice = seats.length * seatPrice;
+  seatTotalEl.textContent = totalSeatsPrice;
+} else { seatTotalEl.textContent = 0; }
+
+// Food summary
+if(foods.length>0){
+  summaryList.innerHTML += "<p><strong>Food & Drinks:</strong></p>";
+  foods.forEach(f=>{
+    summaryList.innerHTML += `<p>${f.name} (RM${f.price})</p>`;
+    totalFoodPrice += parseFloat(f.price);
+  });
+  foodTotalEl.textContent = totalFoodPrice;
+} else { foodTotalEl.textContent = 0; }
+
+// Total
+totalPriceEl.textContent = totalSeatsPrice + totalFoodPrice;
+
+// Pay button
+document.getElementById('payBtn').addEventListener('click',()=>{
+  const paymentMethod = document.querySelector('input[name="payment"]:checked');
+  if(!paymentMethod){
+    alert("Please select a payment method!");
+    return;
+  }
+  sessionStorage.setItem("paymentMethod", paymentMethod.value);
+  sessionStorage.setItem("totalAmount", totalSeatsPrice + totalFoodPrice);
+  window.location.href="confirmation.html";
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MovieTime | Food & Drinks</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+body{ background:#000; color:#fff; }
+.header{ position:fixed; top:0; width:100%; background:#000; display:flex; justify-content:space-between; align-items:center; padding:15px 30px; z-index:1000;}
+.logo{color:red;font-size:22px;font-weight:700; cursor:pointer;}
+.header-menu a{color:white;margin:0 12px;text-decoration:none;font-size:14px; cursor:pointer;}
+.header-right span, .header-right a{color:white;text-decoration:none; cursor:pointer;}
+.container{margin-top:100px; padding:40px; text-align:center;}
+.container h2{margin-bottom:25px;font-size:28px;}
+.food-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:25px;}
+.food-card{ background:#111; border-radius:10px; overflow:hidden; text-align:center; padding-bottom:15px; transition:0.3s; cursor:pointer; }
+.food-card.selected{ border:2px solid #e50914; }
+.food-card img{ width:100%; height:200px; object-fit:cover; }
+.food-card h3{ font-size:16px; margin:12px 0 5px; }
+.food-card p{ font-size:14px; color:#ccc; margin-bottom:10px; }
+.summary{text-align:center;margin-top:20px;}
+#proceedBtn,#skipBtn{padding:10px 20px; background:#e50914; border:none; color:#fff; border-radius:25px; cursor:pointer; font-weight:600; margin:10px;}
+#proceedBtn:hover,#skipBtn:hover{ background:#ff1c2e;}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo" onclick="goHome()">CineTime</div>
+  <nav class="header-menu">
+    <a onclick="goHome()">Home</a>
+    <a onclick="goToMovies()">Movies</a>
+    <a onclick="goToSeat()">Seat Selection</a>
+  </nav>
+  <div class="header-right" id="headerRight"></div>
+</header>
+
+<div class="container">
+  <h2>Choose Your Food & Drinks</h2>
+  <div class="food-grid" id="foodGrid">
+    <div class="food-card" data-name="Classic Popcorn" data-price="10"><img src="IMAGE/popcorn.jpeg"><h3>Classic Popcorn</h3><p>RM10</p></div>
+    <div class="food-card" data-name="Coca-Cola" data-price="6"><img src="IMAGE/coke.png"><h3>Coca-Cola</h3><p>RM6</p></div>
+    <div class="food-card" data-name="Cheesy Nachos" data-price="12"><img src="IMAGE/nachos.jpg"><h3>Cheesy Nachos</h3><p>RM12</p></div>
+    <div class="food-card" data-name="Pepsi" data-price="6"><img src="IMAGE/pepsi.jpg"><h3>Pepsi</h3><p>RM6</p></div>
+    <div class="food-card" data-name="Hotdog" data-price="8"><img src="IMAGE/hotdog.jpg"><h3>Hotdog</h3><p>RM8</p></div>
+  </div>
+
+  <div class="summary">
+    <p>Selected Items: <span id="selectedCount">0</span></p>
+    <button id="proceedBtn">Proceed to Payment</button>
+    <button id="skipBtn">Skip</button>
+  </div>
+</div>
+
+<script>
+// HEADER NAVIGATION
+function goHome(){ window.location.href='home.html'; }
+function goToMovies(){ window.location.href='movie.html'; }
+function goToSeat(){ window.location.href='selection.html'; }
+
+// Display username if signed in
+function loadUsername(){
+  const username=sessionStorage.getItem('username');
+  const headerRight=document.getElementById("headerRight");
+  if(username){ headerRight.innerHTML=`<span>Hello, ${username}</span>`; }
+  else{ headerRight.innerHTML=`<a onclick="alert('Please sign in first!')">Sign in</a>`; }
+}
+loadUsername();
+
+// Load previously selected seat
+const previousSeats = JSON.parse(sessionStorage.getItem("selectedSeats") || "[]");
+
+// Food selection logic
+const foodCards = document.querySelectorAll('.food-card');
+const selectedCount = document.getElementById('selectedCount');
+let selectedFood = [];
+
+// Load previously selected food
+window.addEventListener('load',()=>{
+  const savedFood = JSON.parse(sessionStorage.getItem("selectedFood")||"[]");
+  if(savedFood.length>0){
+    foodCards.forEach(card=>{
+      if(savedFood.some(f=>f.name===card.dataset.name)){
+        card.classList.add('selected');
+      }
+    });
+    selectedFood = savedFood;
+    selectedCount.textContent = selectedFood.length;
+  }
+});
+
+foodCards.forEach(card => {
+  card.addEventListener('click',()=>{
+    const name = card.dataset.name;
+    if(card.classList.contains('selected')){
+      card.classList.remove('selected');
+      selectedFood = selectedFood.filter(f=>f.name!==name);
+    }else{
+      card.classList.add('selected');
+      selectedFood.push({name:name,price:card.dataset.price});
+    }
+    selectedCount.textContent = selectedFood.length;
+  });
+});
+
+// Proceed button
+document.getElementById('proceedBtn').addEventListener('click',()=>{
+  sessionStorage.setItem("selectedFood",JSON.stringify(selectedFood));
+  window.location.href="payment.html";
+});
+
+// Skip button
+document.getElementById('skipBtn').addEventListener('click',()=>{
+  sessionStorage.setItem("selectedFood",JSON.stringify([]));
+  window.location.href="payment.html";
+});
+</script>
+</body>
+</html>

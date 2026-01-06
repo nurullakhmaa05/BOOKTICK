@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MovieTime | Confirmation</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+body{ background:#000; color:#fff; text-align:center; }
+.header{ position:fixed; top:0; width:100%; background:#000; display:flex; justify-content:space-between; align-items:center; padding:15px 30px; z-index:1000;}
+.logo{color:red;font-size:22px;font-weight:700;}
+.header-menu a{color:white;margin:0 12px;text-decoration:none;font-size:14px;}
+.header-right a{color:white;text-decoration:none;}
+.container{margin-top:100px; padding:40px; max-width:600px; margin-left:auto; margin-right:auto;}
+h2{margin-bottom:25px;font-size:28px;}
+.summary-list p{margin:8px 0;}
+.success-msg{font-size:22px;color:#DE3131;margin-top:20px;}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">CineTime</div>
+  <nav class="header-menu">
+    <a href="home.html">Home</a>
+    <a href="movie.html">Movies</a>
+    <a href="beverages.html">Food & Drinks</a>
+  </nav>
+  <div class="header-right"><a href="#">Sign in</a></div>
+</header>
+
+<div class="container">
+  <h2>Booking Confirmation</h2>
+  <div class="summary-list" id="summaryList"></div>
+  <p>Total Amount Paid: RM<span id="totalAmount">0</span></p>
+  <p>Payment Method: <span id="paymentMethod"></span></p>
+  <p class="success-msg">✅ Booking confirmed! Thank you & enjoy your movie!</p>
+</div>
+
+<script>
+// Get data from sessionStorage
+const summaryList = document.getElementById('summaryList');
+const totalAmountEl = document.getElementById('totalAmount');
+const paymentMethodEl = document.getElementById('paymentMethod');
+
+const seats = JSON.parse(sessionStorage.getItem("selectedSeats")) || [];
+const foods = JSON.parse(sessionStorage.getItem("selectedFood")) || [];
+const totalAmount = sessionStorage.getItem("totalAmount") || 0;
+const paymentMethod = sessionStorage.getItem("paymentMethod") || "";
+
+// Seats
+if(seats.length>0){
+  summaryList.innerHTML += "<p><strong>Seats:</strong> " + seats.join(", ") + "</p>";
+}
+
+// Food
+if(foods.length>0){
+  summaryList.innerHTML += "<p><strong>Food & Drinks:</strong></p>";
+  foods.forEach(f=>{
+    summaryList.innerHTML += `<p>${f.name} (RM${f.price})</p>`;
+  });
+}
+
+// Payment
+totalAmountEl.textContent = totalAmount;
+paymentMethodEl.textContent = paymentMethod;
+
+// Clear session after confirmation
+sessionStorage.clear();
+</script>
+
+</body>
+</html>
